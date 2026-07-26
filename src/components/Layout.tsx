@@ -1,100 +1,163 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '../AuthContext';
 import { auth } from '../firebase';
-import { LogOut, Sun, Moon } from 'lucide-react';
+import { LogOut, Sun, Moon, EyeOff, Eye, LayoutDashboard, MessageSquare, PlusCircle, ShieldCheck, Menu, X } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useTheme } from '../ThemeContext';
 
 export default function Layout({ children, currentTab, onTabChange }: { children: React.ReactNode, currentTab: string, onTabChange: (tab: string) => void }) {
   const { profile } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const [privacyMode, setPrivacyMode] = useState(true);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (privacyMode) {
+      document.body.classList.add('privacy-mode');
+    } else {
+      document.body.classList.remove('privacy-mode');
+    }
+  }, [privacyMode]);
+
+  const navItems = [
+    { id: 'feed', label: 'Dashboard', icon: LayoutDashboard },
+    { id: 'chat', label: 'Dept Chat', icon: MessageSquare },
+    { id: 'create', label: 'Report Issue', icon: PlusCircle },
+  ];
+
+  if (profile?.role === 'rep' || profile?.role === 'admin') {
+    navItems.push({ id: 'admin', label: profile.role === 'admin' ? 'Admin Portal' : 'Rep Portal', icon: ShieldCheck });
+  }
+
+  const handleNavClick = (id: string) => {
+    onTabChange(id);
+    setMobileMenuOpen(false);
+  };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-sans flex flex-col overflow-hidden transition-colors duration-200">
-      {/* Top Navigation Bar */}
-      <nav className="h-16 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 md:px-6 flex items-center justify-between shrink-0 transition-colors duration-200">
+    <div className="min-h-screen bg-slate-200 dark:bg-slate-900 text-slate-900 dark:text-slate-100 font-sans flex flex-col md:flex-row overflow-hidden transition-colors duration-200 pb-16 md:pb-0">
+      
+      {/* Mobile Top Bar */}
+      <div className="md:hidden h-14 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 flex items-center justify-between shrink-0 z-20 sticky top-0">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 bg-blue-600 rounded-lg flex items-center justify-center text-white font-bold">C</div>
-          <h1 className="text-xl font-bold tracking-tight">CRMI <span className="text-slate-400 font-medium hidden sm:inline">Shield</span></h1>
+          <div className="w-7 h-7 bg-teal-600 rounded-md flex items-center justify-center text-white font-bold text-sm">C</div>
+          <h1 className="text-lg font-bold tracking-tight">CRMI</h1>
         </div>
-        <div className="flex items-center gap-3 md:gap-6">
-          <div className="hidden md:flex items-center gap-2 bg-green-50 dark:bg-green-900/30 px-3 py-1.5 rounded-full border border-green-200 dark:border-green-800/50">
-            <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
-            <span className="text-xs font-semibold text-green-700 dark:text-green-400 uppercase tracking-wider">Anonymity Active</span>
-          </div>
-          
-          <button onClick={toggleTheme} className="p-2 rounded-lg bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600 transition-colors">
+        <div className="flex items-center gap-2">
+          <button onClick={toggleTheme} className="p-2 rounded-lg skeuo-btn">
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
-
-          <button 
-            onClick={() => onTabChange('create')}
-            className="bg-red-600 hover:bg-red-700 text-white px-3 md:px-4 py-2 rounded-lg text-sm font-bold shadow-sm transition-colors whitespace-nowrap"
-          >
-            Raise Code Red
+          <button onClick={() => auth.signOut()} className="p-2 rounded-lg skeuo-btn text-red-500 hover:text-red-600">
+            <LogOut className="w-4 h-4" />
           </button>
-          
-          <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 border-2 border-white dark:border-slate-800 shadow-sm flex items-center justify-center font-bold text-slate-500 dark:text-slate-300 relative group cursor-pointer shrink-0">
-            {profile?.displayName?.charAt(0)?.toUpperCase() || 'U'}
-            
-            {/* Dropdown Menu on hover */}
-            <div className="absolute right-0 top-12 w-48 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all z-50 overflow-hidden">
-              <div className="px-4 py-3 border-b border-slate-100 dark:border-slate-700">
-                <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate">{profile?.displayName}</p>
-                <p className="text-xs text-slate-500 dark:text-slate-400 capitalize">{profile?.role}</p>
-              </div>
+        </div>
+      </div>
+
+      {/* Desktop Sidebar */}
+      <aside className="hidden md:flex inset-y-0 left-0 z-10 skeuo-card flex-col transition-transform duration-300 ease-in-out w-64 shrink-0">
+        <div className="flex h-16 items-center px-6 border-b border-slate-200 dark:border-slate-700 shrink-0">
+          <div className="w-8 h-8 bg-teal-600 rounded-lg flex items-center justify-center text-white font-bold mr-3">C</div>
+          <h1 className="text-xl font-bold tracking-tight">CRMI <span className="text-slate-400 font-medium">Shield</span></h1>
+        </div>
+
+        <div className="flex-1 overflow-y-auto py-6 px-4 space-y-1">
+          {navItems.map(item => {
+            const Icon = item.icon;
+            const isActive = currentTab === item.id;
+            return (
               <button
-                onClick={() => auth.signOut()}
-                className="w-full flex items-center gap-2 px-4 py-3 text-sm font-bold text-red-600 dark:text-red-400 hover:bg-slate-50 dark:hover:bg-slate-700/50 transition-colors text-left"
+                key={item.id}
+                onClick={() => handleNavClick(item.id)}
+                className={clsx(
+                  "w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-semibold transition-colors",
+                  isActive 
+                    ? "skeuo-card-depressed text-teal-800 dark:text-teal-400" 
+                    : "skeuo-btn text-slate-700"
+                )}
               >
-                <LogOut className="w-4 h-4" /> Sign Out
+                <Icon className="w-5 h-5" />
+                {item.label}
               </button>
+            )
+          })}
+        </div>
+
+        <div className="p-4 border-t border-slate-200 dark:border-slate-700 space-y-4">
+          <button 
+            onClick={() => setPrivacyMode(!privacyMode)}
+            className={clsx(
+              "w-full flex items-center justify-between px-4 py-2 rounded-lg border transition-colors text-sm font-semibold",
+              privacyMode 
+                ? "skeuo-card-depressed text-green-700" 
+                : "skeuo-btn text-slate-700"
+            )}
+          >
+            <span className="flex items-center gap-2">
+              {privacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              Privacy Mode
+            </span>
+            <div className={clsx("w-8 h-4 rounded-full relative transition-colors shadow-inner flex items-center px-0.5", privacyMode ? "bg-slate-300 dark:bg-slate-700" : "bg-slate-300 dark:bg-slate-600")}>
+              <div className={clsx("w-3 h-3 rounded-full transition-transform shadow-md border border-slate-200", privacyMode ? "translate-x-4 skeuo-led-green" : "translate-x-0 bg-slate-100")}></div>
             </div>
+          </button>
+
+          <div className="flex items-center justify-between px-2">
+            <span className="text-sm font-semibold text-slate-600 dark:text-slate-400">Theme</span>
+            <button onClick={toggleTheme} className="p-1.5 rounded-md skeuo-btn transition-colors">
+              {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+            </button>
+          </div>
+
+          <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
+            <div className="flex items-center gap-3 px-2 mb-4">
+              <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center font-bold text-slate-500 dark:text-slate-300 shrink-0">
+                {profile?.displayName?.charAt(0)?.toUpperCase() || 'U'}
+              </div>
+              <div className="flex-1 min-w-0">
+                <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate sensitive">{profile?.displayName}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 capitalize sensitive">{profile?.role}</p>
+              </div>
+            </div>
+            
+            <button
+              onClick={() => auth.signOut()}
+              className="w-full flex items-center justify-center gap-2 px-4 py-2 text-sm font-bold skeuo-btn-danger rounded-lg transition-colors"
+            >
+              <LogOut className="w-4 h-4" /> Sign Out
+            </button>
           </div>
         </div>
-      </nav>
+      </aside>
 
-      {/* Main Content */}
-      <main className="flex-1 overflow-auto">
-        <div className="h-full max-w-[1200px] mx-auto p-4 md:p-6">
-          {children}
+      {/* Main Content Area */}
+      <main className="flex-1 flex flex-col h-[calc(100vh-3.5rem-4rem)] md:h-screen overflow-hidden relative z-0 bg-slate-200/60 dark:bg-slate-900/50">
+        <div className="flex-1 overflow-auto">
+          <div className="h-full max-w-5xl mx-auto p-4 md:p-8 pb-6 md:pb-8">
+            {children}
+          </div>
         </div>
       </main>
 
-      {/* Bottom Sticky Actions */}
-      <footer className="h-12 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 px-4 md:px-6 flex items-center justify-between shrink-0 transition-colors duration-200">
-        <div className="flex gap-4 md:gap-6 text-[10px] md:text-xs font-bold uppercase tracking-widest overflow-x-auto whitespace-nowrap hide-scrollbar flex-1 items-center">
-          <button 
-            onClick={() => onTabChange('feed')} 
-            className={clsx("transition-colors", currentTab === 'feed' ? "text-blue-600 dark:text-blue-400" : "text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300")}
-          >
-            Dashboard
-          </button>
-          <button 
-            onClick={() => onTabChange('create')} 
-            className={clsx("transition-colors", currentTab === 'create' ? "text-blue-600 dark:text-blue-400" : "text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300")}
-          >
-            Report Issue
-          </button>
-          {(profile?.role === 'rep' || profile?.role === 'admin') && (
-            <button 
-              onClick={() => onTabChange('admin')} 
-              className={clsx("transition-colors", currentTab === 'admin' ? "text-blue-600 dark:text-blue-400" : "text-slate-400 dark:text-slate-500 hover:text-slate-600 dark:hover:text-slate-300")}
+      {/* Mobile Bottom Navigation */}
+      <div className="md:hidden fixed bottom-0 left-0 right-0 h-16 bg-white dark:bg-slate-800 border-t border-slate-200 dark:border-slate-700 z-50 flex items-center justify-around px-2 pb-safe shadow-[0_-4px_12px_rgba(0,0,0,0.05)] dark:shadow-[0_-4px_12px_rgba(0,0,0,0.5)]">
+        {navItems.map(item => {
+          const Icon = item.icon;
+          const isActive = currentTab === item.id;
+          return (
+            <button
+              key={item.id}
+              onClick={() => handleNavClick(item.id)}
+              className={clsx(
+                "flex flex-col items-center justify-center w-16 h-full gap-1 transition-colors",
+                isActive ? "text-teal-600 dark:text-teal-400" : "text-slate-500 dark:text-slate-400"
+              )}
             >
-              {profile.role === 'admin' ? 'Admin Portal' : 'Rep Portal'}
+              <Icon className={clsx("w-5 h-5", isActive && "fill-teal-100 dark:fill-teal-900/50")} />
+              <span className="text-[10px] font-bold">{item.label}</span>
             </button>
-          )}
-          <button 
-            onClick={() => auth.signOut()} 
-            className="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 transition-colors ml-auto sm:ml-4"
-          >
-            Log Out
-          </button>
-        </div>
-        <div className="hidden sm:block text-[10px] text-slate-400 dark:text-slate-500 ml-4">
-          Status: <span className="text-green-500 dark:text-green-400">Online</span>
-        </div>
-      </footer>
+          )
+        })}
+      </div>
     </div>
   );
 }

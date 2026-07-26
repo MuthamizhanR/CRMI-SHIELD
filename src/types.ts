@@ -58,3 +58,13 @@ export interface Comment {
   isOfficialResponse: boolean;
   createdAt: Timestamp;
 }
+
+export interface ChatMessage {
+  id: string;
+  department: string;
+  senderId: string;
+  senderName: string;
+  text: string;
+  createdAt: Timestamp;
+  isAnonymous: boolean;
+}

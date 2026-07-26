@@ -11,8 +11,8 @@ service cloud.firestore {
     }
     
     function isRepOrAdmin() {
-      let role = getUserData().role;
-      return role == 'rep' || role == 'admin';
+      let userDoc = get(/databases/$(database)/documents/users/$(request.auth.uid));
+      return userDoc != null && (userDoc.data.role == 'rep' || userDoc.data.role == 'admin');
     }
 
     match /users/{userId} {
@@ -37,6 +37,12 @@ service cloud.firestore {
       allow create: if isAuthenticated();
       allow update: if isAuthenticated() && (request.auth.uid == resource.data.authorId || isRepOrAdmin());
       allow delete: if isAuthenticated() && (request.auth.uid == resource.data.authorId || isRepOrAdmin());
+    }
+    match /messages/{messageId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && request.auth.uid == resource.data.senderId;
+      allow delete: if isAuthenticated() && (request.auth.uid == resource.data.senderId || isRepOrAdmin());
     }
   }
 }

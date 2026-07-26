@@ -13,6 +13,8 @@ import TicketDetails from './components/TicketDetails';
 import AdminDashboard from './components/AdminDashboard';
 import { Ticket } from './types';
 
+import ChatRooms from './components/ChatRooms';
+
 function MainApp() {
   const { user, profile, loading } = useAuth();
   const [currentTab, setCurrentTab] = useState('feed');
@@ -45,6 +47,15 @@ function MainApp() {
     setCurrentTab('create');
   };
 
+  const handleCancelCreate = () => {
+    if (ticketToClone) {
+      setSelectedTicket(ticketToClone);
+      setTicketToClone(null);
+    } else {
+      handleTabChange('feed');
+    }
+  };
+
   return (
     <Layout currentTab={selectedTicket ? '' : currentTab} onTabChange={handleTabChange}>
       {selectedTicket ? (
@@ -56,7 +67,9 @@ function MainApp() {
       ) : currentTab === 'feed' ? (
         <Feed onSelectTicket={handleSelectTicket} />
       ) : currentTab === 'create' ? (
-        <CreateTicket onCreated={() => handleTabChange('feed')} initialData={ticketToClone} />
+        <CreateTicket onCreated={() => handleTabChange('feed')} initialData={ticketToClone} onCancel={handleCancelCreate} />
+      ) : currentTab === 'chat' ? (
+        <ChatRooms />
       ) : currentTab === 'admin' ? (
         profile.role === 'admin' ? (
           <AdminDashboard />

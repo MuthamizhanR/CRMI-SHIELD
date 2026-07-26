@@ -56,10 +56,10 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-900 flex items-center justify-center p-4 transition-colors duration-200">
-      <div className="max-w-md w-full bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-8 transition-colors duration-200">
+    <div className="min-h-screen bg-slate-200 dark:bg-slate-900 flex items-center justify-center p-4 transition-colors duration-200">
+      <div className="max-w-md w-full skeuo-card rounded-xl border-none p-8 transition-colors duration-200">
         <div className="mb-8 text-center">
-          <div className="w-12 h-12 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-2xl mx-auto mb-4">C</div>
+          <div className="w-12 h-12 bg-teal-600 rounded-xl flex items-center justify-center text-white font-bold text-2xl mx-auto mb-4">C</div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-2">CRMI Shield</h1>
           <p className="text-slate-500 dark:text-slate-400 text-sm">MBBS Intern Ticketing System</p>
         </div>
@@ -76,7 +76,7 @@ export default function AuthPage() {
             <button
               onClick={handleGoogleSignIn}
               disabled={loading}
-              className="w-full bg-slate-900 dark:bg-slate-100 hover:bg-black dark:hover:bg-white text-white dark:text-slate-900 font-semibold py-3 px-4 rounded-lg transition-colors disabled:opacity-50 flex items-center justify-center gap-3"
+              className="w-full skeuo-btn-primary py-3 px-4 rounded-lg flex items-center justify-center gap-3 w-full flex items-center justify-center gap-3"
             >
               <svg className="w-5 h-5" viewBox="0 0 24 24">
                 <path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -102,14 +102,14 @@ export default function AuthPage() {
                 placeholder={user.displayName || 'Your Full Name'}
                 value={displayName}
                 onChange={e => setDisplayName(e.target.value)}
-                className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-slate-900 dark:text-slate-100"
+                className="w-full px-4 py-2 skeuo-input rounded-lg text-slate-900 dark:text-slate-100"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded-lg transition-colors disabled:opacity-50 mt-4"
+              className="w-full skeuo-btn-primary py-2 px-4 rounded-lg disabled:opacity-50 mt-4"
             >
               {loading ? 'Saving...' : 'Complete Setup'}
             </button>

@@ -3,7 +3,7 @@ import { db } from '../firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { useAuth } from '../AuthContext';
 import { Ticket, TicketCategory, TicketSeverity } from '../types';
-import { AlertCircle, ShieldAlert } from 'lucide-react';
+import { AlertCircle, ShieldAlert, ArrowLeft } from 'lucide-react';
 import { clsx } from 'clsx';
 
 const CATEGORIES: TicketCategory[] = [
@@ -27,7 +27,7 @@ const ROLES_TO_DELEGATE = [
   "DRL", "Nursing", "Junior Resident", "Phlebotomist", "Clerk/Admin", "Other"
 ];
 
-export default function CreateTicket({ onCreated, initialData }: { onCreated: () => void, initialData?: Ticket | null }) {
+export default function CreateTicket({ onCreated, initialData, onCancel }: { onCreated: () => void, initialData?: Ticket | null, onCancel?: () => void }) {
   const { profile } = useAuth();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -102,7 +102,12 @@ export default function CreateTicket({ onCreated, initialData }: { onCreated: ()
   };
 
   return (
-    <div className="max-w-2xl mx-auto bg-white dark:bg-slate-800 rounded-xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 md:p-8 transition-colors duration-200">
+    <div className="max-w-2xl mx-auto skeuo-card rounded-xl p-6 md:p-8 transition-colors duration-200">
+      {onCancel && (
+        <button onClick={onCancel} type="button" className="flex items-center gap-2 text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors mb-6">
+          <ArrowLeft className="w-4 h-4" /> Back
+        </button>
+      )}
       <div className="mb-8">
         <h2 className="text-2xl font-bold text-slate-900 dark:text-slate-100 mb-2">Report an Issue</h2>
         <p className="text-slate-500 dark:text-slate-400 text-sm">Create a ticket to alert the Intern Working Committee.</p>
@@ -123,7 +128,7 @@ export default function CreateTicket({ onCreated, initialData }: { onCreated: ()
               required
               value={department}
               onChange={e => setDepartment(e.target.value)}
-              className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-slate-900 dark:text-slate-100 text-sm"
+              className="w-full px-4 py-2 skeuo-input rounded-lg text-slate-900 dark:text-slate-100 text-sm"
             >
               {DEPARTMENTS.map(d => <option key={d} value={d}>{d}</option>)}
             </select>
@@ -136,7 +141,7 @@ export default function CreateTicket({ onCreated, initialData }: { onCreated: ()
               placeholder="e.g., NICU, Surgery Duty Room"
               value={location}
               onChange={e => setLocation(e.target.value)}
-              className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-slate-900 dark:text-slate-100 text-sm"
+              className="w-full px-4 py-2 skeuo-input rounded-lg text-slate-900 dark:text-slate-100 text-sm"
             />
           </div>
         </div>
@@ -147,7 +152,7 @@ export default function CreateTicket({ onCreated, initialData }: { onCreated: ()
             required
             value={category}
             onChange={e => setCategory(e.target.value as TicketCategory)}
-            className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-slate-900 dark:text-slate-100 text-sm"
+            className="w-full px-4 py-2 skeuo-input rounded-lg text-slate-900 dark:text-slate-100 text-sm"
           >
             {CATEGORIES.map(c => <option key={c} value={c}>{c}</option>)}
           </select>
@@ -155,12 +160,12 @@ export default function CreateTicket({ onCreated, initialData }: { onCreated: ()
 
         {/* Dynamic Fields based on Category */}
         {category === 'Academics / Scut Work' && (
-          <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800/50">
-            <label className="block text-sm font-semibold text-blue-900 dark:text-blue-300 mb-1.5">Who should actually be doing this?</label>
+          <div className="p-4 skeuo-card-depressed rounded-lg p-4">
+            <label className="block text-sm font-semibold text-teal-900 dark:text-teal-300 mb-1.5">Who should actually be doing this?</label>
             <select
               value={misallocatedTo}
               onChange={e => setMisallocatedTo(e.target.value)}
-              className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-700/50 rounded-lg outline-none text-slate-900 dark:text-slate-100 text-sm"
+              className="w-full px-4 py-2 skeuo-input rounded-lg text-slate-900 dark:text-slate-100 text-sm"
             >
               <option value="">Select Role</option>
               {ROLES_TO_DELEGATE.map(r => <option key={r} value={r}>{r}</option>)}
@@ -169,34 +174,34 @@ export default function CreateTicket({ onCreated, initialData }: { onCreated: ()
         )}
 
         {category === 'Hardware Down' && (
-          <div className="p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-100 dark:border-blue-800/50">
-            <label className="block text-sm font-semibold text-blue-900 dark:text-blue-300 mb-1.5">Broken Item</label>
+          <div className="p-4 skeuo-card-depressed rounded-lg p-4">
+            <label className="block text-sm font-semibold text-teal-900 dark:text-teal-300 mb-1.5">Broken Item</label>
             <input
               type="text"
               placeholder="e.g., Barcode Printer, ECG Machine"
               required
               value={brokenItem}
               onChange={e => setBrokenItem(e.target.value)}
-              className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-700/50 rounded-lg outline-none text-slate-900 dark:text-slate-100 text-sm"
+              className="w-full px-4 py-2 skeuo-input rounded-lg text-slate-900 dark:text-slate-100 text-sm"
             />
           </div>
         )}
 
         {category === 'Delayed Task Assignment' && (
-          <div className="p-4 bg-amber-50 dark:bg-amber-900/20 rounded-lg border border-amber-100 dark:border-amber-800/50">
+          <div className="p-4 skeuo-card-depressed rounded-lg p-4">
             <label className="block text-sm font-semibold text-amber-900 dark:text-amber-300 mb-1.5">Time list was given</label>
             <input
               type="time"
               required
               value={delayedTaskTime}
               onChange={e => setDelayedTaskTime(e.target.value)}
-              className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-amber-200 dark:border-amber-700/50 rounded-lg outline-none text-slate-900 dark:text-slate-100 text-sm"
+              className="w-full px-4 py-2 skeuo-input rounded-lg text-slate-900 dark:text-slate-100 text-sm"
             />
           </div>
         )}
 
         {category === 'Shift Violation' && (
-          <div className="p-4 bg-red-50 dark:bg-red-900/20 rounded-lg border border-red-100 dark:border-red-800/50 grid grid-cols-2 gap-4">
+          <div className="p-4 skeuo-card-depressed rounded-lg p-4 grid grid-cols-2 gap-4">
             <div>
               <label className="block text-sm font-semibold text-red-900 dark:text-red-300 mb-1.5">Shift Start</label>
               <input
@@ -204,7 +209,7 @@ export default function CreateTicket({ onCreated, initialData }: { onCreated: ()
                 required
                 value={shiftStart}
                 onChange={e => setShiftStart(e.target.value)}
-                className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-red-200 dark:border-red-700/50 rounded-lg outline-none text-slate-900 dark:text-slate-100 text-sm"
+                className="w-full px-4 py-2 skeuo-input rounded-lg text-slate-900 dark:text-slate-100 text-sm"
               />
             </div>
             <div>
@@ -214,7 +219,7 @@ export default function CreateTicket({ onCreated, initialData }: { onCreated: ()
                 required
                 value={shiftEnd}
                 onChange={e => setShiftEnd(e.target.value)}
-                className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-red-200 dark:border-red-700/50 rounded-lg outline-none text-slate-900 dark:text-slate-100 text-sm"
+                className="w-full px-4 py-2 skeuo-input rounded-lg text-slate-900 dark:text-slate-100 text-sm"
               />
             </div>
           </div>
@@ -228,7 +233,7 @@ export default function CreateTicket({ onCreated, initialData }: { onCreated: ()
             placeholder="Brief summary of the issue"
             value={title}
             onChange={e => setTitle(e.target.value)}
-            className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-slate-900 dark:text-slate-100 text-sm"
+            className="w-full px-4 py-2 skeuo-input rounded-lg text-slate-900 dark:text-slate-100 text-sm"
           />
         </div>
 
@@ -240,7 +245,7 @@ export default function CreateTicket({ onCreated, initialData }: { onCreated: ()
             placeholder="Provide details..."
             value={description}
             onChange={e => setDescription(e.target.value)}
-            className="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-blue-500 outline-none text-slate-900 dark:text-slate-100 text-sm resize-none"
+            className="w-full px-4 py-2 skeuo-input rounded-lg text-slate-900 dark:text-slate-100 text-sm resize-none"
           />
         </div>
 
@@ -285,7 +290,7 @@ export default function CreateTicket({ onCreated, initialData }: { onCreated: ()
         <button
           type="submit"
           disabled={loading}
-          className="w-full bg-blue-600 hover:bg-blue-700 text-white font-semibold py-3 px-4 rounded-xl transition-colors disabled:opacity-50"
+          className="w-full skeuo-btn-primary py-3 px-4 rounded-xl disabled:opacity-50"
         >
           {loading ? 'Submitting...' : 'Submit Ticket'}
         </button>
