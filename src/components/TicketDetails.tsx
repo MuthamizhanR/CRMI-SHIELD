@@ -104,7 +104,7 @@ export default function TicketDetails({ ticketId, onBack, onClone }: { ticketId:
             <ShieldAlert className="w-4 h-4" /> Re-raise Similar Issue
           </button>
         )}
-        {(profile?.role === 'admin' || profile?.role === 'rep') && (
+        {(profile?.role === 'admin' || profile?.role === 'rep' || profile?.id === ticket?.authorId) && (
           <button 
             onClick={handleDeleteTicket}
             className="flex items-center gap-2 text-sm font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition-colors ml-auto md:ml-4"

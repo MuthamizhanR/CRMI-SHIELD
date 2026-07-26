@@ -21,7 +21,7 @@ service cloud.firestore {
       allow create: if isAuthenticated() && request.auth.uid == userId;
       // Allow update if admin or own profile
       allow update: if isAuthenticated() && (request.auth.uid == userId || isRepOrAdmin());
-      allow delete: if isAuthenticated() && isRepOrAdmin();
+      allow delete: if isAuthenticated() && (isRepOrAdmin() || request.auth.uid == resource.data.authorId);
     }
     
     match /tickets/{ticketId} {
@@ -29,7 +29,7 @@ service cloud.firestore {
       allow create: if isAuthenticated();
       // Reps can update status, title, merge info etc. Interns can update to add upvotes.
       allow update: if isAuthenticated(); 
-      allow delete: if isAuthenticated() && isRepOrAdmin();
+      allow delete: if isAuthenticated() && (isRepOrAdmin() || request.auth.uid == resource.data.authorId);
     }
 
     match /comments/{commentId} {

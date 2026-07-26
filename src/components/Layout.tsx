@@ -44,6 +44,13 @@ export default function Layout({ children, currentTab, onTabChange }: { children
           <h1 className="text-lg font-bold tracking-tight">CRMI</h1>
         </div>
         <div className="flex items-center gap-2">
+          <button 
+            onClick={() => setPrivacyMode(!privacyMode)} 
+            className={clsx("p-2 rounded-lg transition-colors", privacyMode ? "skeuo-card-depressed text-green-700 dark:text-green-500" : "skeuo-btn text-slate-700 dark:text-slate-300")}
+            title="Toggle Privacy Mode"
+          >
+            {privacyMode ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+          </button>
           <button onClick={toggleTheme} className="p-2 rounded-lg skeuo-btn">
             {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
           </button>
