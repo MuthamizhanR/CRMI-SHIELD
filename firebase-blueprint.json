@@ -1,0 +1,48 @@
+{
+  "collections": [
+    {
+      "name": "users",
+      "fields": [
+        { "name": "role", "type": "string" },
+        { "name": "email", "type": "string" },
+        { "name": "displayName", "type": "string" }
+      ]
+    },
+    {
+      "name": "tickets",
+      "fields": [
+        { "name": "title", "type": "string" },
+        { "name": "description", "type": "string" },
+        { "name": "category", "type": "string" },
+        { "name": "department", "type": "string" },
+        { "name": "location", "type": "string" },
+        { "name": "isAnonymous", "type": "boolean" },
+        { "name": "authorId", "type": "string" },
+        { "name": "authorName", "type": "string" },
+        { "name": "severity", "type": "string" },
+        { "name": "status", "type": "string" },
+        { "name": "upvotes", "type": "number" },
+        { "name": "upvotedBy", "type": "array" },
+        { "name": "createdAt", "type": "timestamp" },
+        { "name": "updatedAt", "type": "timestamp" },
+        { "name": "misallocatedTo", "type": "string" },
+        { "name": "brokenItem", "type": "string" },
+        { "name": "delayedTaskTime", "type": "timestamp" },
+        { "name": "shiftStart", "type": "timestamp" },
+        { "name": "shiftEnd", "type": "timestamp" }
+      ]
+    },
+    {
+      "name": "comments",
+      "fields": [
+        { "name": "ticketId", "type": "string" },
+        { "name": "content", "type": "string" },
+        { "name": "authorId", "type": "string" },
+        { "name": "authorName", "type": "string" },
+        { "name": "isAnonymous", "type": "boolean" },
+        { "name": "isOfficialResponse", "type": "boolean" },
+        { "name": "createdAt", "type": "timestamp" }
+      ]
+    }
+  ]
+}

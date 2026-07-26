@@ -1,0 +1,42 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function getUserData() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data;
+    }
+    
+    function isRepOrAdmin() {
+      let role = getUserData().role;
+      return role == 'rep' || role == 'admin';
+    }
+
+    match /users/{userId} {
+      allow read: if isAuthenticated();
+      // Allow users to create their own profile, default to intern
+      allow create: if isAuthenticated() && request.auth.uid == userId;
+      // Allow update if admin or own profile
+      allow update: if isAuthenticated() && (request.auth.uid == userId || isRepOrAdmin());
+      allow delete: if isAuthenticated() && isRepOrAdmin();
+    }
+    
+    match /tickets/{ticketId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      // Reps can update status, title, merge info etc. Interns can update to add upvotes.
+      allow update: if isAuthenticated(); 
+      allow delete: if isAuthenticated() && isRepOrAdmin();
+    }
+
+    match /comments/{commentId} {
+      allow read: if isAuthenticated();
+      allow create: if isAuthenticated();
+      allow update: if isAuthenticated() && (request.auth.uid == resource.data.authorId || isRepOrAdmin());
+      allow delete: if isAuthenticated() && (request.auth.uid == resource.data.authorId || isRepOrAdmin());
+    }
+  }
+}

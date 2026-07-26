@@ -1,0 +1,6 @@
+{
+  "name": "Intern Ticketing System",
+  "description": "An anonymous incident and issue ticketing system for hospital MBBS interns.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
