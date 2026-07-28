@@ -37,7 +37,7 @@ export default function TicketDetails({ ticketId, onBack, onClone }: { ticketId:
   }, [ticketId]);
 
   const handleStatusChange = async (status: string) => {
-    if (!profile || profile.role !== 'rep' && profile.role !== 'admin') return;
+    if (!profile || !['rep', 'admin', 'comm'].includes(profile.role)) return;
     await updateDoc(doc(db, 'tickets', ticketId), { status });
   };
 
@@ -51,7 +51,7 @@ export default function TicketDetails({ ticketId, onBack, onClone }: { ticketId:
       authorId: profile.id,
       authorName: commentAnon ? 'Anonymous Intern' : profile.displayName,
       isAnonymous: commentAnon,
-      isOfficialResponse: profile.role === 'rep',
+      isOfficialResponse: ['rep', 'admin', 'comm'].includes(profile.role),
       createdAt: serverTimestamp()
     });
     setNewComment('');
@@ -104,7 +104,7 @@ export default function TicketDetails({ ticketId, onBack, onClone }: { ticketId:
             <ShieldAlert className="w-4 h-4" /> Re-raise Similar Issue
           </button>
         )}
-        {(profile?.role === 'admin' || profile?.role === 'rep' || profile?.id === ticket?.authorId) && (
+        {(profile?.role === 'admin' || profile?.role === 'rep') && (
           <button 
             onClick={handleDeleteTicket}
             className="flex items-center gap-2 text-sm font-semibold text-red-600 dark:text-red-400 hover:text-red-700 dark:hover:text-red-300 transition-colors ml-auto md:ml-4"
@@ -147,7 +147,7 @@ export default function TicketDetails({ ticketId, onBack, onClone }: { ticketId:
               </div>
             </div>
 
-            {(profile?.role === 'rep' || profile?.role === 'admin') && (
+            {(profile?.role === 'rep' || profile?.role === 'admin' || profile?.role === 'comm') && (
               <select
                 value={ticket.status}
                 onChange={(e) => handleStatusChange(e.target.value)}
@@ -156,7 +156,7 @@ export default function TicketDetails({ ticketId, onBack, onClone }: { ticketId:
                 {STATUS_OPTIONS.map(s => <option key={s} value={s}>{s}</option>)}
               </select>
             )}
-            {profile?.role !== 'rep' && profile?.role !== 'admin' && (
+            {profile?.role !== 'rep' && profile?.role !== 'admin' && profile?.role !== 'comm' && (
               <span className="px-3 py-1.5 text-sm font-semibold rounded-lg border-2 border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
                 {ticket.status}
               </span>
@@ -206,7 +206,7 @@ export default function TicketDetails({ ticketId, onBack, onClone }: { ticketId:
               </span>
             </div>
             
-            {(profile?.role === 'rep' || profile?.role === 'admin') && (
+            {(profile?.role === 'rep' || profile?.role === 'admin' || profile?.role === 'comm') && (
               <button 
                 onClick={exportPDF}
                 className="text-sm font-medium text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 transition-colors underline no-print"

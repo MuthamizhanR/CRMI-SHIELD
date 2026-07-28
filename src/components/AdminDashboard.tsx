@@ -1,9 +1,10 @@
 import React, { useEffect, useState } from 'react';
 import { db } from '../firebase';
-import { collection, query, getDocs, updateDoc, doc } from 'firebase/firestore';
+import { collection, query, getDocs, updateDoc, doc, deleteDoc } from 'firebase/firestore';
 import { UserProfile, Ticket } from '../types';
 import { ShieldCheck, UserCog, AlertCircle, BarChart3, Download } from 'lucide-react';
 import { clsx } from 'clsx';
+import { useAuth } from '../AuthContext';
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip as RechartsTooltip, ResponsiveContainer } from 'recharts';
 
 export default function AdminDashboard() {
@@ -11,6 +12,9 @@ export default function AdminDashboard() {
   const [tickets, setTickets] = useState<Ticket[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [userToDelete, setUserToDelete] = useState<string | null>(null);
+  const { user: currentUser, profile } = useAuth();
+  const isSuperAdmin = currentUser?.email === 'muthuraj20122003@gmail.com' || currentUser?.email === '112111103@jipmer.ac.in';
 
   const fetchData = async () => {
     setLoading(true);
@@ -33,12 +37,23 @@ export default function AdminDashboard() {
     fetchData();
   }, []);
 
-  const handleRoleChange = async (userId: string, newRole: 'intern' | 'rep' | 'admin') => {
+  const confirmRemoveUser = async (userId: string) => {
+    try {
+      await deleteDoc(doc(db, 'users', userId));
+      setUsers(users.filter(u => u.id !== userId));
+      setUserToDelete(null);
+    } catch (err: any) {
+      setError("Failed to remove user: " + err.message);
+      setUserToDelete(null);
+    }
+  };
+
+  const handleRoleChange = async (userId: string, newRole: 'intern' | 'comm' | 'rep' | 'admin') => {
     try {
       await updateDoc(doc(db, 'users', userId), { role: newRole });
       setUsers(users.map(u => u.id === userId ? { ...u, role: newRole } : u));
     } catch (err: any) {
-      alert("Failed to update role: " + err.message);
+      setError("Failed to update role: " + err.message);
     }
   };
 
@@ -156,6 +171,7 @@ export default function AdminDashboard() {
       </div>
 
       {/* User Management Section */}
+      {profile?.role === 'admin' && (
       <div className="skeuo-card rounded-xl p-6 md:p-8 transition-colors duration-200">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-2">
           <div className="flex items-center gap-3">
@@ -197,6 +213,7 @@ export default function AdminDashboard() {
                     <span className={clsx(
                       "px-2.5 py-1 text-[10px] font-bold rounded uppercase",
                       u.role === 'admin' ? "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-400" :
+                      u.role === 'comm' ? "bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400" :
                       u.role === 'rep' ? "bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400" :
                       "bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-300"
                     )}>
@@ -204,15 +221,26 @@ export default function AdminDashboard() {
                     </span>
                   </td>
                   <td className="px-4 py-3 text-right">
-                    {u.role !== 'admin' && (
-                      <select
+                    {isSuperAdmin && u.id !== currentUser?.uid && (
+                      <div className="flex items-center justify-end gap-2">
+                        <select
                         value={u.role}
-                        onChange={(e) => handleRoleChange(u.id, e.target.value as 'intern' | 'rep')}
+                        onChange={(e) => handleRoleChange(u.id, e.target.value as 'intern' | 'comm' | 'rep' | 'admin')}
                         className="skeuo-input px-3 py-1.5 text-xs font-semibold rounded outline-none cursor-pointer"
                       >
                         <option value="intern">Intern</option>
+                        <option value="comm">Committee</option>
                         <option value="rep">Representative</option>
+                        <option value="admin">Admin</option>
                       </select>
+                      <button 
+                        onClick={() => setUserToDelete(u.id)}
+                        className="p-1.5 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/30 rounded"
+                        title="Remove User"
+                      >
+                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"></path></svg>
+                      </button>
+                      </div>
                     )}
                   </td>
                 </tr>
@@ -221,6 +249,32 @@ export default function AdminDashboard() {
           </table>
         </div>
       </div>
+      )}
+
+      {userToDelete && (
+        <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
+          <div className="bg-white dark:bg-slate-800 rounded-xl p-6 max-w-md w-full shadow-xl border border-slate-200 dark:border-slate-700">
+            <h3 className="text-xl font-bold text-slate-900 dark:text-slate-100 mb-2">Remove User</h3>
+            <p className="text-slate-600 dark:text-slate-400 mb-6">
+              Are you sure you want to remove this user? This will delete their profile from the portal.
+            </p>
+            <div className="flex justify-end gap-3">
+              <button
+                onClick={() => setUserToDelete(null)}
+                className="px-4 py-2 text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition-colors font-medium"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={() => confirmRemoveUser(userToDelete)}
+                className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded-lg transition-colors font-medium"
+              >
+                Remove User
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

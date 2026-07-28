@@ -1,12 +1,13 @@
 import { Timestamp } from "firebase/firestore";
 
-export type Role = "intern" | "rep" | "admin";
+export type Role = "intern" | "comm" | "rep" | "admin";
 
 export interface UserProfile {
   id: string;
   email: string;
   displayName: string;
   role: Role;
+  avatarEmoji?: string;
 }
 
 export type TicketCategory =

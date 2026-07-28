@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useAuth } from '../AuthContext';
 import { auth } from '../firebase';
-import { LogOut, Sun, Moon, EyeOff, Eye, LayoutDashboard, MessageSquare, PlusCircle, ShieldCheck, Menu, X } from 'lucide-react';
+import { LogOut, Sun, Moon, EyeOff, Eye, LayoutDashboard, MessageSquare, PlusCircle, ShieldCheck, Menu, X, Info, User } from 'lucide-react';
 import { clsx } from 'clsx';
 import { useTheme } from '../ThemeContext';
 
@@ -23,10 +23,12 @@ export default function Layout({ children, currentTab, onTabChange }: { children
     { id: 'feed', label: 'Dashboard', icon: LayoutDashboard },
     { id: 'chat', label: 'Dept Chat', icon: MessageSquare },
     { id: 'create', label: 'Report Issue', icon: PlusCircle },
+    { id: 'about', label: 'About', icon: Info },
+    { id: 'profile', label: 'Profile', icon: User },
   ];
 
-  if (profile?.role === 'rep' || profile?.role === 'admin') {
-    navItems.push({ id: 'admin', label: profile.role === 'admin' ? 'Admin Portal' : 'Rep Portal', icon: ShieldCheck });
+  if (profile?.role === 'rep' || profile?.role === 'admin' || profile?.role === 'comm') {
+    navItems.push({ id: 'admin', label: profile.role === 'admin' ? 'Admin Portal' : profile.role === 'rep' ? 'Rep Portal' : 'Staff Portal', icon: ShieldCheck });
   }
 
   const handleNavClick = (id: string) => {
@@ -117,8 +119,8 @@ export default function Layout({ children, currentTab, onTabChange }: { children
 
           <div className="pt-2 border-t border-slate-200 dark:border-slate-700">
             <div className="flex items-center gap-3 px-2 mb-4">
-              <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center font-bold text-slate-500 dark:text-slate-300 shrink-0">
-                {profile?.displayName?.charAt(0)?.toUpperCase() || 'U'}
+              <div className="w-10 h-10 rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center font-bold text-slate-500 dark:text-slate-300 shrink-0 text-xl">
+                {profile?.avatarEmoji || profile?.displayName?.charAt(0)?.toUpperCase() || 'U'}
               </div>
               <div className="flex-1 min-w-0">
                 <p className="text-sm font-bold text-slate-900 dark:text-slate-100 truncate sensitive">{profile?.displayName}</p>
